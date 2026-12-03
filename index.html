@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#21201E">
+<title>seisekitte のアプリ</title>
+<meta name="description" content="飲み会のお会計をゲームで決めるアプリや、毎日を続けるアプリ。個人開発のiPhoneアプリを紹介しています。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500&family=Cormorant+Garamond:wght@500&display=swap">
+<style>
+/* Layout: ホテルの客室紹介のように、1アプリ=1見開き。スクショを写真として大きく置き、左右交互に並べる。
+   ヒーローはチャコールの帯に見出し、その境目を画面スクショの帯がまたぐ */
+:root{
+  --bg:#FFFFFF; --ivory:#F4F2EF; --sand:#E6E3DF; --ink:#21201E; --text:#55514C; --muted:#8C867F;
+  --gold:#9C836A; --gold-hi:#B9A188; --band:#21201E; --band-text:#E6E3DF; --band-muted:#A39C94; --line:#E2DED8;
+  --shadow:0 30px 60px -28px rgba(33,32,30,.45);
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --latin:"Cormorant Garamond","Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1A1918; --ivory:#232220; --sand:#2B2926; --ink:#F2EFEB; --text:#C7C1BA; --muted:#928B83;
+  --gold:#C4A887; --gold-hi:#D6BD9F; --band:#100F0E; --band-text:#E6E3DF; --band-muted:#9A938B; --line:#36332F;
+  --shadow:0 30px 60px -28px rgba(0,0,0,.8); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1A1918; --ivory:#232220; --sand:#2B2926; --ink:#F2EFEB; --text:#C7C1BA; --muted:#928B83;
+  --gold:#C4A887; --gold-hi:#D6BD9F; --band:#100F0E; --band-text:#E6E3DF; --band-muted:#9A938B; --line:#36332F;
+  --shadow:0 30px 60px -28px rgba(0,0,0,.8); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--gothic);font-size:15px;line-height:1.95;letter-spacing:.03em}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.inner{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* logo */
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--latin);font-size:22px;letter-spacing:.08em;color:var(--band-text)}
+.mark{width:26px;height:26px;border:1px solid var(--gold-hi);border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1;color:var(--gold-hi);padding-bottom:2px}
+
+/* hero */
+.hero{background:var(--band);color:var(--band-text);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:22px}
+.bar nav{display:flex;gap:26px;font-size:13px;letter-spacing:.12em}
+.bar nav a{text-decoration:none;color:var(--band-muted);transition:color .2s}
+.bar nav a:hover{color:var(--gold-hi)}
+.hero-copy{padding-block:72px 56px;max-width:640px}
+.hero h1{margin:0 0 24px;font-family:var(--mincho);font-weight:600;font-size:clamp(34px,6.2vw,64px);line-height:1.45;letter-spacing:.06em;color:#FFFFFF;text-wrap:balance}
+.hero-copy p{margin:0;color:var(--band-muted);max-width:32em}
+
+.strip-wrap{background:linear-gradient(var(--band) 58%,var(--bg) 58%)}
+.strip{list-style:none;margin:0;padding:0 max(20px,env(safe-area-inset-left,0px)) 8px;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  max-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip li{flex:none;scroll-snap-align:start}
+.strip li:first-child{margin-left:max(0px,calc((100vw - 1080px)/2))}
+.strip a{display:block;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);transition:transform .35s ease}
+.strip a:hover{transform:translateY(-6px)}
+.strip img{display:block;width:200px;height:auto}
+
+/* collections */
+.collection{padding-block:96px 16px}
+.c-head{margin-bottom:56px;display:grid;justify-items:center;text-align:center;gap:10px}
+.c-head h2{margin:0;font-family:var(--mincho);font-weight:600;font-size:clamp(26px,3.6vw,36px);letter-spacing:.14em;color:var(--ink)}
+.c-head h2::after{content:"";display:block;width:36px;height:1px;background:var(--gold);margin:18px auto 0}
+.c-head p{margin:0;color:var(--muted)}
+
+.feature{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:72px;align-items:center;padding-block:40px}
+.feature.flip{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+.feature.flip .shot{order:2}
+.shot{margin:0;background:var(--ivory);padding:48px 0;display:grid;place-items:center}
+.shot img{width:250px;max-width:70%;height:auto;border-radius:26px;box-shadow:var(--shadow)}
+.copy{min-width:0;max-width:440px}
+.name{display:flex;align-items:center;gap:16px}
+.name img{width:56px;height:56px;border-radius:13px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.name h3{margin:0;font-family:var(--mincho);font-weight:600;font-size:clamp(22px,2.6vw,28px);line-height:1.4;letter-spacing:.06em;color:var(--ink)}
+.tag{margin:22px 0 0;font-family:var(--mincho);font-weight:500;font-size:18px;color:var(--gold);letter-spacing:.06em}
+.desc{margin:10px 0 0}
+.price{margin:26px 0 0;padding-top:20px;border-top:1px solid var(--line);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.price strong{font-family:var(--mincho);font-weight:700;font-size:22px;color:var(--ink);letter-spacing:.1em}
+.price span{font-size:13px;color:var(--muted)}
+.actions{margin-top:20px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-width:220px;padding:14px 28px;background:var(--ink);color:var(--bg);text-decoration:none;font-size:14px;letter-spacing:.14em;transition:background .25s,color .25s}
+.cta:hover{background:var(--gold);color:#FFFFFF}
+.cta.soon{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:18px;font-size:13px}
+.links a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.links a:hover{color:var(--ink);text-decoration-color:var(--gold)}
+
+/* support */
+.support{background:var(--ivory);margin-top:96px}
+.support .inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;padding-block:80px}
+.support h2{margin:0;font-family:var(--mincho);font-weight:600;font-size:28px;letter-spacing:.14em;color:var(--ink)}
+.support dl{margin:0;display:grid;gap:26px}
+.support dt{font-family:var(--mincho);font-weight:600;font-size:17px;color:var(--ink);letter-spacing:.06em}
+.support dd{margin:4px 0 0}
+
+footer{background:var(--band);color:var(--band-muted);font-size:12px}
+footer .inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:36px}
+footer .logo.small{font-size:18px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:820px){
+  .feature,.feature.flip{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:28px}
+  .feature.flip .shot{order:0}
+  .shot{padding:36px 0}
+  .shot img{width:210px}
+  .copy{max-width:none}
+  .support .inner{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:56px}
+}
+@media (max-width:520px){
+  .bar nav{gap:16px;font-size:12px}
+  .hero-copy{padding-block:40px 40px}
+  .strip{gap:14px}
+  .strip img{width:150px}
+  .strip a{border-radius:17px}
+  .collection{padding-block:64px 8px}
+  .c-head{margin-bottom:28px}
+  .cta{width:100%}
+  .shot{padding:28px 0}
+  .shot img{width:160px;border-radius:18px}
+  .feature,.feature.flip{gap:22px}
+  .tag{margin-top:16px}
+}
+
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="inner">
+    <div class="bar">
+      <a class="logo" href="./"><span class="mark" aria-hidden="true">s</span>seisekitte</a>
+      <nav aria-label="メニュー"><a href="#okaikei">お会計</a><a href="#daily">毎日</a><a href="#play">遊ぶ</a><a href="#support">サポート</a></nav>
+    </div>
+    <div class="hero-copy">
+      <h1>テーブルの上に、<br>ちいさな遊びを。</h1>
+      <p>飲み会の「だれがいくら払う？」をゲームにするアプリと、毎日を続けやすくするアプリ。ぜんぶ基本無料で、iPhoneで遊べます。</p>
+    </div>
+  </div>
+  <div class="strip-wrap">
+    <ul class="strip" aria-label="アプリの画面"><li><a href="#oneturn"><img src="shots/oneturn.jpg" alt="ワンターンポーカー" width="600" height="1304"></a></li><li><a href="#oneturnbaccarat"><img src="shots/oneturnbaccarat.jpg" alt="ワンターンバカラ" width="600" height="1304"></a></li><li><a href="#amidaokaikei"><img src="shots/amidaokaikei.jpg" alt="あみだ de お会計" width="600" height="1304"></a></li><li><a href="#rouletteokaikei"><img src="shots/rouletteokaikei.jpg" alt="ルーレット de お会計" width="600" height="1304"></a></li><li><a href="#guessokaikei"><img src="shots/guessokaikei.jpg" alt="ごちそうさま de お会計" width="600" height="1304"></a></li><li><a href="#oshiyaru"><img src="shots/oshiyaru.jpg" alt="#推しやる" width="600" height="1304"></a></li><li><a href="#quitcharge"><img src="shots/quitcharge.jpg" alt="かっこいい禁煙ウィジェット" width="600" height="1304"></a></li><li><a href="#nyanzu"><img src="shots/nyanzu.jpg" alt="にゃんず大じゃんけん" width="600" height="1304"></a></li><li><a href="#tensuranking"><img src="shots/tensuranking.jpg" alt="点数 de ランキング" width="600" height="1304"></a></li></ul>
+  </div>
+</section>
+
+  <section class="collection" id="okaikei">
+    <div class="inner">
+      <header class="c-head"><h2>お会計を決める</h2><p>割り勘を、その場がいちばん盛り上がる時間に。</p></header>
+      <article class="feature" id="oneturn">
+        <figure class="shot"><img src="shots/oneturn.jpg" alt="ワンターンポーカーの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/oneturn.png" alt="" width="56" height="56"><h3>ワンターンポーカー</h3></div>
+          <p class="tag">1回きりのポーカーで、今日のおごりを</p>
+          <p class="desc">勝った人から抜けていき、最後に残った1人がおごり。ルールを知らなくても、配られたカードを見ているだけで決着します。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥980</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6840006181">App Storeで見る</a></div>
+          <nav class="links" aria-label="ワンターンポーカーの案内"><a href="oneturn/support.html">サポート</a><a href="oneturn/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+      <article class="feature flip" id="oneturnbaccarat">
+        <figure class="shot"><img src="shots/oneturnbaccarat.jpg" alt="ワンターンバカラの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/oneturnbaccarat.png" alt="" width="56" height="56"><h3>ワンターンバカラ</h3></div>
+          <p class="tag">カードを絞って、最後の1人を決める</p>
+          <p class="desc">3枚目でまさかの逆転も。めくるまで分からないバカラで、今日のお会計をする人を決めます。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥980</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6840205116">App Storeで見る</a></div>
+          <nav class="links" aria-label="ワンターンバカラの案内"><a href="oneturnbaccarat/support.html">サポート</a><a href="oneturnbaccarat/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+      <article class="feature" id="amidaokaikei">
+        <figure class="shot"><img src="shots/amidaokaikei.jpg" alt="あみだ de お会計の画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/amidaokaikei.png" alt="" width="56" height="56"><h3>あみだ de お会計</h3></div>
+          <p class="tag">あみだくじで、払う「位」を決める</p>
+          <p class="desc">お会計を「万・千・百…」の位に分けて、あみだくじのゴールに並べます。1万円を引くか、5円ですむか。最後の発表まで分かりません。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥380</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6840794049">App Storeで見る</a></div>
+          <nav class="links" aria-label="あみだ de お会計の案内"><a href="amidaokaikei/support.html">サポート</a><a href="amidaokaikei/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+      <article class="feature flip" id="rouletteokaikei">
+        <figure class="shot"><img src="shots/rouletteokaikei.jpg" alt="ルーレット de お会計の画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/rouletteokaikei.png" alt="" width="56" height="56"><h3>ルーレット de お会計</h3></div>
+          <p class="tag">指ではじいて、止まった割合を払う</p>
+          <p class="desc">円盤を指ではじくと、針がピンにカチカチ当たりながらゆっくり止まります。のこり2人は1回で決着。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥380</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6840869907">App Storeで見る</a></div>
+          <nav class="links" aria-label="ルーレット de お会計の案内"><a href="rouletteokaikei/support.html">サポート</a><a href="rouletteokaikei/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+      <article class="feature" id="guessokaikei">
+        <figure class="shot"><img src="shots/guessokaikei.jpg" alt="ごちそうさま de お会計の画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/guessokaikei.png" alt="" width="56" height="56"><h3>ごちそうさま de お会計</h3></div>
+          <p class="tag">伝票の合計を、見る前に当てる</p>
+          <p class="desc">みんなでこっそり合計金額を予想して、近い人から1人ずつ発表。いちばん外した人が、いちばん多く払います。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥380</span></p>
+          <div class="actions"><span class="cta soon">近日公開</span></div>
+          <nav class="links" aria-label="ごちそうさま de お会計の案内"><a href="guessokaikei/support.html">サポート</a><a href="guessokaikei/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="collection" id="daily">
+    <div class="inner">
+      <header class="c-head"><h2>毎日を続ける</h2><p>続けたいことに、ちょっとした応援を。</p></header>
+      <article class="feature" id="oshiyaru">
+        <figure class="shot"><img src="shots/oshiyaru.jpg" alt="#推しやるの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/oshiyaru.png" alt="" width="56" height="56"><h3>#推しやる</h3></div>
+          <p class="tag">推しが言うなら、やる</p>
+          <p class="desc">推しが「時間だよ」と知らせて、やったら全力でほめてくれる習慣リマインダー。推して何日目かも、ずっと数えてくれます。</p>
+          <p class="price"><strong>基本無料</strong><span>サブスク・買い切りあり</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6839831164">App Storeで見る</a></div>
+          <nav class="links" aria-label="#推しやるの案内"><a href="oshiyaru/support.html">サポート</a><a href="oshiyaru/privacy.html">プライバシーポリシー</a><a href="oshiyaru/terms.html">利用規約</a></nav>
+        </div>
+      </article>
+      <article class="feature flip" id="quitcharge">
+        <figure class="shot"><img src="shots/quitcharge.jpg" alt="かっこいい禁煙ウィジェットの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/quitcharge.png" alt="" width="56" height="56"><h3>かっこいい禁煙ウィジェット</h3></div>
+          <p class="tag">吸わない時間で、富士山へ登る</p>
+          <p class="desc">禁煙している時間で分身が山を登り、東京タワー、スカイツリー、そして富士山頂へ。ウィジェットは20種類から選べます。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥480</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6841002443">App Storeで見る</a></div>
+          <nav class="links" aria-label="かっこいい禁煙ウィジェットの案内"><a href="quitcharge/support.html">サポート</a><a href="quitcharge/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="collection" id="play">
+    <div class="inner">
+      <header class="c-head"><h2>みんなで遊ぶ</h2><p>テーブルを囲んで、すぐに始められる。</p></header>
+      <article class="feature" id="nyanzu">
+        <figure class="shot"><img src="shots/nyanzu.jpg" alt="にゃんず大じゃんけんの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/nyanzu.png" alt="" width="56" height="56"><h3>にゃんず大じゃんけん</h3></div>
+          <p class="tag">ねことみかんの、じゃんけん読み合い</p>
+          <p class="desc">こたつの上のみかんを、ねこたちと取り合う5枚カードのゲーム。1試合3分、ふたりでもCPUとでも遊べます。</p>
+          <p class="price"><strong>基本無料</strong><span>プレミアム ¥380</span></p>
+          <div class="actions"><a class="cta" href="https://apps.apple.com/jp/app/id6840530578">App Storeで見る</a></div>
+          <nav class="links" aria-label="にゃんず大じゃんけんの案内"><a href="nyanzu/support.html">サポート</a><a href="nyanzu/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+      <article class="feature flip" id="tensuranking">
+        <figure class="shot"><img src="shots/tensuranking.jpg" alt="点数 de ランキングの画面" width="600" height="1304" loading="lazy"></figure>
+        <div class="copy">
+          <div class="name"><img src="icons/tensuranking.png" alt="" width="56" height="56"><h3>点数 de ランキング</h3></div>
+          <p class="tag">何回戦ぶんの点数を、まとめて発表</p>
+          <p class="desc">ゲームの点数をその場で足して、下位から1人ずつランキングを発表します。結果は画像にしてLINEで送れます。</p>
+          <p class="price"><strong>基本無料</strong><span>プラス ¥380</span></p>
+          <div class="actions"><span class="cta soon">近日公開</span></div>
+          <nav class="links" aria-label="点数 de ランキングの案内"><a href="tensuranking/support.html">サポート</a><a href="tensuranking/privacy.html">プライバシーポリシー</a></nav>
+        </div>
+      </article>
+    </div>
+  </section>
+
+<section class="support" id="support">
+  <div class="inner">
+    <h2>困ったときは</h2>
+    <dl>
+      <div><dt>使い方・よくある質問</dt><dd>それぞれのアプリの「サポート」ページにまとめています。</dd></div>
+      <div><dt>ご意見・不具合のご連絡</dt><dd>サポートページの窓口から送ってください。アプリ名と、iPhoneの機種・iOSのバージョンを書いてもらえると助かります。</dd></div>
+      <div><dt>買い切りが消えたとき</dt><dd>機種変更のあとなどは、アプリの設定画面の「購入を復元」から戻せます。</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer><div class="inner"><span class="logo small"><span class="mark" aria-hidden="true">s</span>seisekitte</span><span>© 2026 seisekitte　App Store は Apple Inc. のサービスマークです。</span></div></footer>
+
+</body>
+</html>
